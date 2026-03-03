@@ -19,14 +19,19 @@ export default function UploadSection({
     if (!files || files.length === 0) return;
 
     const file = files[0];
-    if (!file.type.startsWith("image/")) {
-      setError("Vui lòng chọn file ảnh (JPG, PNG, WebP...)!");
+    if (!file.type.startsWith("video/")) {
+      setError("Vui lòng chọn file video (MP4, MOV, WebM...)!");
+      return;
+    }
+    if (file.size > 100 * 1024 * 1024) {
+      setError("Video quá lớn (tối đa 100MB)!");
       return;
     }
 
     setError(null);
     setLoading(true);
 
+    // Delay nhỏ để UX mượt hơn
     setTimeout(() => {
       onFileSelected(file);
       setLoading(false);
@@ -35,7 +40,7 @@ export default function UploadSection({
 
   const handleChange = (e: React.ChangeEvent<HTMLInputElement>) => {
     handleFiles(e.target.files);
-    e.target.value = ""; 
+    e.target.value = "";
   };
 
   const handleDrop = (e: React.DragEvent<HTMLDivElement>) => {
@@ -100,22 +105,20 @@ export default function UploadSection({
           {loading
             ? "Đang xử lý..."
             : isDragging
-            ? "Thả ảnh vào đây"
-            : "Chọn ảnh hoặc kéo thả vào đây"}
+            ? "Thả video vào đây"
+            : "Chọn video hoặc kéo thả vào đây"}
         </div>
 
         <div style={{ fontSize: 15, color: "#64748b", marginBottom: 16 }}>
-          Hỗ trợ: JPG, PNG, WebP, GIF (khuyến nghị dưới 10MB)
+          Hỗ trợ: MP4, MOV, WebM (tối đa 100MB)
         </div>
 
         <input
           type="file"
-          accept="image/*"
+          accept="video/*"
           onChange={handleChange}
           disabled={loading}
-          style={{
-            display: "none",
-          }}
+          style={{ display: "none" }}
         />
       </div>
 
